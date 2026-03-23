@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в систему | ProjectTracker</title>
+    <meta name="description" content="Вход в систему управления проектами">
+    <meta name="robots" content="noindex, nofollow">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+ button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--text-primary);
+            color: white;
+            letter-spacing: 0.02em;
+            position: relative;
+            overflow: hidden;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background-color: #ffffff;
+            color: #1a1a1a;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f8f8f8 0%, #ffffff 100%);
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f8f8;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --border-light: #eaeaea;
+            --border-focus: #000000;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Анимации */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+            20%, 40%, 60%, 80% { transform: translateX(2px); }
+        }
+
+        .login-card {
+            background: var(--bg-primary);
+            padding: 40px 32px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            width: 360px;
+            border: 1px solid var(--border-light);
+            animation: scaleIn 0.5s ease-out;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--text-primary);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .login-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .login-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 32px;
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 400;
+            animation: fadeIn 0.5s ease-out 0.1s both;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px 18px;
+            margin: 8px 0 16px 0;
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition);
+            outline: none;
+            font-family: inherit;
+            animation: fadeIn 0.5s ease-out 0.2s both;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 16px;
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        select:hover, input:hover {
+            border-color: var(--text-secondary);
+        }
+
+        select:focus, input:focus {
+            border-color: var(--text-primary);
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+            transform: translateY(-1px);
+        }
+
+
+        button {
+            width: 100%;
+            padding: 14px 28px;
+            margin: 24px 0 8px 0;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--text-primary);
+            color: white;
+            letter-spacing: 0.02em;
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out 0.3s both;
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            background: #333;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+
+        .error {
+            color: #ff4444;
+            font-size: 0.9rem;
+            margin-top: 12px;
+            padding: 10px 16px;
+            background: rgba(255, 68, 68, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid #ff4444;
+            animation: shake 0.5s ease-in-out;
+            display: none;
+        }
+
+      
+        .login-hint {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            animation: fadeIn 0.5s ease-out 0.4s both;
+        }
+
+        .login-hint p {
+            margin: 4px 0;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 480px) {
+            .login-card {
+                width: 90%;
+                padding: 32px 24px;
+                margin: 20px;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+        }
+
+    
+        * {
+            transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
+            transition-duration: 0.2s;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <h1>Вход в систему</h1>
+    
+    <label for="userSelect">Выберите пользователя:</label>
+    <select id="userSelect"></select>
+
+    <input type="password" id="passwordInput" placeholder="Введите пароль" />
+    
+    <p id="errorMsg" class="error">Неверный пароль!</p>
+    
+    <button onclick="handleLogin()">Войти</button>
+    
+    <div class="login-hint">
+        <p>Подсказка: пароль 1234</p>
+        
+    </div>
+</div>
+
+<script>
+    // 1. Загружаем список пользователей для выпадающего списка
+    fetch("/users")
+        .then(r => r.json())
+        .then(users => {
+            let sel = document.getElementById("userSelect");
+            users.forEach(u => {
+                let opt = document.createElement("option");
+                opt.value = u.name;
+                opt.text = `${u.name} (${u.role})`;
+                sel.appendChild(opt);
+            });
+        })
+        .catch(err => {
+            console.error("Ошибка загрузки пользователей:", err);
+        });
+
+    // 2. Функция авторизации
+    async function handleLogin() {
+        const name = document.getElementById("userSelect").value;
+        const password = document.getElementById("passwordInput").value;
+        const errorMsg = document.getElementById("errorMsg");
+        const button = document.querySelector('button');
+
+        errorMsg.style.display = "none";
+
+        if (!name || !password) {
+            errorMsg.textContent = "Заполните все поля!";
+            errorMsg.style.display = "block";
+            return;
+        }
+
+        // Анимация загрузки
+        button.textContent = "Вход...";
+        button.style.opacity = "0.8";
+        button.disabled = true;
+
+        try {
+            const response = await fetch("/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: name, password: password })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                // Сохраняем данные сессии
+                localStorage.setItem("user_id", data.id);
+                localStorage.setItem("role", data.role);
+                localStorage.setItem("user_name", data.name);
+                
+                // Анимация успешного входа
+                button.textContent = "✓ Успешно!";
+                button.style.background = "#00aa00";
+                
+                setTimeout(() => {
+                    location.href = "/projects.html";
+                }, 500);
+            } else {
+                errorMsg.style.display = "block";
+                button.textContent = "Войти";
+                button.style.opacity = "1";
+                button.disabled = false;
+                
+                // Встряхиваем карточку при ошибке
+                const card = document.querySelector('.login-card');
+                card.style.animation = 'shake 0.5s ease-in-out';
+                setTimeout(() => {
+                    card.style.animation = '';
+                }, 500);
+            }
+        } catch (error) {
+            console.error("Ошибка:", error);
+            errorMsg.textContent = "Ошибка соединения";
+            errorMsg.style.display = "block";
+            button.textContent = "Войти";
+            button.style.opacity = "1";
+            button.disabled = false;
+        }
+    }
+
+    // Добавляем возможность входа по Enter
+    document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            handleLogin();
+        }
+    });
+
+    // Предзагружаем фокус на поле пароля после выбора пользователя
+    document.getElementById('userSelect').addEventListener('change', function() {
+        document.getElementById('passwordInput').focus();
+    });
+</script>
+
+</body>
+</html>

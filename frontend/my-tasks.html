@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои задачи | ProjectTracker</title>
+    <meta name="description" content="Список всех ваших задач из всех проектов">
+    <meta name="robots" content="noindex, nofollow">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background-color: #ffffff;
+            color: #1a1a1a;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f8f8;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --border-light: #eaeaea;
+            --border-focus: #000000;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .header-section {
+            margin-bottom: 32px;
+            animation: fadeIn 0.5s ease-out 0.1s both;
+        }
+
+        .header-section p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .tasks-container {
+            background: var(--bg-primary);
+            padding: 32px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            animation: scaleIn 0.5s ease-out 0.2s both;
+            transition: var(--transition);
+        }
+
+        .tasks-container:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--text-primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            text-align: left;
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 16px 12px;
+            border-bottom: 2px solid var(--border-light);
+            font-size: 0.95rem;
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+        }
+
+        tr {
+            transition: var(--transition);
+            animation: fadeIn 0.3s ease-out;
+            cursor: pointer;
+        }
+
+        tr:hover { background: var(--bg-secondary); }
+
+        .project-tag {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-light);
+        }
+
+        .status-pill {
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .status-todo { 
+            background: var(--bg-secondary); 
+            color: var(--text-secondary);
+            border: 1px solid var(--border-light);
+        }
+        
+        .status-in_progress { 
+            background: var(--bg-secondary); 
+            color: var(--text-primary);
+            border: 1px solid var(--text-primary);
+        }
+        
+        .status-done { 
+            background: var(--text-primary); 
+            color: white;
+        }
+
+        #emptyState {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .tasks-container { overflow-x: auto; }
+            table { min-width: 600px; }
+        }
+         button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--text-primary);
+            color: white;
+            letter-spacing: 0.02em;
+            position: relative;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+
+<main class="container">
+    <div class="header-section">
+        <h1>Все мои задачи</h1>
+        <p>Полный список задач из всех ваших активных проектов</p>
+    </div>
+
+    <div class="tasks-container">
+        <table id="myTasksTable">
+            <thead>
+                <tr>
+                    <th>Задача</th>
+                    <th>Проект</th>
+                    <th>Статус</th>
+                    <th>Срок (Дедлайн)</th>
+                </tr>
+            </thead>
+            <tbody id="tasksBody">
+                </tbody>
+        </table>
+        <div id="emptyState" style="display: none;">
+            У вас пока нет назначенных задач.
+        </div>
+    </div>
+</main>
+
+<script src="/js/header.js"></script>
+
+<script>
+    const userId = localStorage.getItem("user_id");
+
+    if (!userId) {
+        window.location.href = "/login.html";
+    }
+
+    const statusTranslations = {
+        'todo': 'Нужно сделать',
+        'in_progress': 'В процессе',
+        'done': 'Завершено'
+    };
+
+    function loadMyTasks() {
+        fetch(`/tasks/my`, {
+            headers: { "X-User-Id": userId }
+        })
+        .then(r => {
+            if (!r.ok) {
+                throw new Error(`Ошибка сервера: ${r.status}`);
+            }
+            return r.json();
+        })
+        .then(tasks => {
+            const body = document.getElementById("tasksBody");
+            const empty = document.getElementById("emptyState");
+            body.innerHTML = "";
+
+            if (!tasks || tasks.length === 0) {
+                empty.style.display = "block";
+                return;
+            }
+
+            empty.style.display = "none";
+            
+            tasks.forEach((t, index) => {
+                const tr = document.createElement("tr");
+                tr.style.animation = `fadeIn 0.3s ease-out ${0.1 + index * 0.05}s both`;
+                
+                tr.onclick = () => {
+                    document.body.style.opacity = '0';
+                    document.body.style.transition = 'opacity 0.3s';
+                    setTimeout(() => {
+                        window.location.href = `/task-detail.html?id=${t.id}`;
+                    }, 200);
+                };
+                
+                const dueDate = t.due_date ? new Date(t.due_date).toLocaleDateString('ru-RU') : '—';
+                const statusText = statusTranslations[t.status] || t.status.replace('_', ' ');
+                
+                tr.innerHTML = `
+                    <td><strong>${escapeHTML(t.title)}</strong></td>
+                    <td><span class="project-tag">Проект #${t.project_id}</span></td>
+                    <td><span class="status-pill status-${t.status}">${statusText}</span></td>
+                    <td>${dueDate}</td>
+                `;
+                body.appendChild(tr);
+            });
+        })
+        .catch(err => {
+            console.error("Ошибка:", err);
+            const empty = document.getElementById("emptyState");
+            empty.style.display = "block";
+            empty.innerHTML = `
+                <p>❌ Не удалось загрузить список задач</p>
+                <small style="color: var(--text-muted); margin-top: 10px; display: block;">
+                    Попробуйте обновить страницу или проверьте интернет-соединение
+                </small>
+            `;
+        });
+    }
+
+    function escapeHTML(str) {
+        if (!str) return '';
+        let p = document.createElement('p');
+        p.textContent = str;
+        return p.innerHTML;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (userId) {
+            setTimeout(loadMyTasks, 100);
+        }
+    });
+</script>
+</body>
+</html>

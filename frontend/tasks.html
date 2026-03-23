@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Управление задачами | ProjectTracker</title>
+    <meta
+      name="description"
+      content="Веб-приложение для управления проектами, задачами, комментариями и историей изменений."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <style>
+      /* Базовые сбросы и переменные */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        background-color: #ffffff;
+        color: #1a1a1a;
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+
+      /* Основные переменные для черно-белой темы */
+      :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f8f8f8;
+        --text-primary: #1a1a1a;
+        --text-secondary: #666666;
+        --text-muted: #999999;
+        --border-light: #eaeaea;
+        --border-focus: #000000;
+        --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        animation: fadeIn 0.6s ease-out;
+      }
+
+      /* Анимации */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes scaleIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* Типографика */
+      h1 {
+        font-size: 2.5rem;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        animation: slideIn 0.5s ease-out;
+      }
+
+      h2 {
+        font-size: 1.5rem;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        color: var(--text-primary);
+        margin-bottom: 20px;
+      }
+
+      h3 {
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      /* Заголовок проекта */
+      #projectName {
+        margin-bottom: 20px;
+      }
+
+      /* Панель создания задачи */
+      .form-section {
+        background: var(--bg-primary);
+        padding: 32px;
+        border-radius: 16px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 48px;
+        border: 1px solid var(--border-light);
+        animation: slideIn 0.5s ease-out;
+        transition: var(--transition);
+      }
+
+      .form-section:hover {
+        box-shadow: var(--shadow-md);
+        border-color: var(--text-primary);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      /* Поля ввода */
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        font-weight: 400;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 14px 18px;
+        border: 1.5px solid var(--border-light);
+        border-radius: 12px;
+        font-size: 1rem;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        transition: var(--transition);
+        outline: none;
+        font-family: inherit;
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: var(--text-muted);
+        font-weight: 300;
+      }
+
+      input:hover,
+      select:hover,
+      textarea:hover {
+        border-color: var(--text-secondary);
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--text-primary);
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+        transform: translateY(-1px);
+      }
+
+      /* Кнопки */
+      button {
+        padding: 14px 28px;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+        background: var(--text-primary);
+        color: white;
+        letter-spacing: 0.02em;
+        position: relative;
+        overflow: hidden;
+      }
+
+      button::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+      }
+
+      button:hover::after {
+        width: 300px;
+        height: 300px;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      button.reset {
+        background: var(--text-secondary);
+      }
+
+      button.reset:hover {
+        background: #4a4a4a;
+      }
+
+      /* Панель фильтров */
+      .filters {
+        background: var(--bg-secondary);
+        padding: 24px;
+        border-radius: 16px;
+        margin-bottom: 32px;
+        border: 1px solid var(--border-light);
+        animation: slideIn 0.5s ease-out 0.1s both;
+      }
+
+      .filters > div {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+      }
+
+      .filters > div > div {
+        flex: 1;
+        min-width: 160px;
+      }
+
+      .filters input,
+      .filters select {
+        background: var(--bg-primary);
+        width: 100%;
+      }
+
+      /* Пагинация */
+      .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin: 30px 0;
+        align-items: center;
+        animation: fadeIn 0.5s ease-out 0.2s both;
+      }
+
+      .pagination button {
+        padding: 10px 24px;
+      }
+
+      .pagination button:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      .pagination span {
+        color: var(--text-secondary);
+        font-size: 1rem;
+      }
+
+      /* Доска задач */
+      .board {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+        overflow-x: auto;
+        padding-bottom: 20px;
+        animation: fadeIn 0.6s ease-out 0.3s both;
+      }
+
+      .column {
+        flex: 1;
+        min-width: 300px;
+        background: var(--bg-secondary);
+        border-radius: 20px;
+        padding: 20px;
+        min-height: 600px;
+        border: 1px solid var(--border-light);
+        transition: var(--transition);
+      }
+
+      .column:hover {
+        border-color: var(--text-primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .column h3 {
+        text-align: center;
+        padding: 12px 0;
+        margin-bottom: 20px;
+        border-bottom: 2px solid var(--border-light);
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-primary);
+      }
+
+      /* Карточка задачи */
+      .task-card {
+        background: var(--bg-primary);
+        padding: 20px;
+        border-radius: 16px;
+        margin-bottom: 16px;
+        box-shadow: var(--shadow-sm);
+        cursor: pointer;
+        border-left: 5px solid var(--text-muted);
+        transition: var(--transition);
+        animation: scaleIn 0.5s ease-out;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .task-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--text-primary);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+      }
+
+      .task-card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .task-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .task-card > div:first-child {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 8px;
+      }
+
+      .task-card strong {
+        color: var(--text-primary);
+        font-size: 1.1rem;
+        font-weight: 500;
+      }
+
+      .task-card .task-actions {
+        display: flex;
+        gap: 4px;
+      }
+
+      .task-card .task-actions button {
+        padding: 4px 8px;
+        background: var(--bg-secondary);
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        border: 1px solid var(--border-light);
+        min-width: 30px;
+      }
+
+      .task-card .task-actions button:hover {
+        background: var(--text-primary);
+        color: white;
+        border-color: var(--text-primary);
+      }
+
+      .task-card .task-actions button::after {
+        display: none;
+      }
+
+      /* Приоритеты */
+      .priority-high {
+        border-left-color: #ff4444;
+      }
+
+      .priority-medium {
+        border-left-color: #ffaa00;
+      }
+
+      .priority-low {
+        border-left-color: #00aa00;
+      }
+
+      /* Модальное окно */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        animation: fadeIn 0.3s ease-out;
+      }
+
+      .modal-content {
+        background: var(--bg-primary);
+        margin: 5vh auto;
+        width: 90%;
+        max-width: 700px;
+        max-height: 85vh;
+        border-radius: 24px;
+        padding: 32px;
+        position: relative;
+        overflow-y: auto;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border-light);
+        animation: scaleIn 0.3s ease-out;
+      }
+
+      .close {
+        position: absolute;
+        right: 24px;
+        top: 24px;
+        font-size: 24px;
+        cursor: pointer;
+        color: var(--text-muted);
+        transition: var(--transition);
+        line-height: 1;
+      }
+
+      .close:hover {
+        color: var(--text-primary);
+        transform: rotate(90deg);
+      }
+
+      #mTitle {
+        font-size: 2rem;
+        margin-bottom: 16px;
+        padding-right: 40px;
+      }
+
+      #mDesc {
+        color: var(--text-secondary);
+        line-height: 1.8;
+        margin-bottom: 32px;
+        padding: 20px;
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        white-space: pre-wrap;
+      }
+
+      /* Табы */
+      .tab-title {
+        font-weight: 500;
+        margin: 32px 0 20px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--border-light);
+        color: var(--text-primary);
+        font-size: 1.2rem;
+      }
+
+      /* Комментарии */
+      .comment-item {
+        background: var(--bg-secondary);
+        padding: 16px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        border: 1px solid var(--border-light);
+        animation: slideIn 0.3s ease-out;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+
+      .comment-item > div:first-child {
+        flex: 1;
+      }
+
+      .comment-item strong {
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+
+      .comment-actions {
+        display: flex;
+        gap: 8px;
+        margin-left: 16px;
+      }
+
+      .comment-actions span {
+        cursor: pointer;
+        font-size: 1rem;
+        color: var(--text-muted);
+        transition: var(--transition);
+        padding: 4px 8px;
+        border-radius: 6px;
+      }
+
+      .comment-actions span:hover {
+        color: var(--text-primary);
+        background: var(--border-light);
+      }
+
+      .comment-actions span:last-child:hover {
+        color: #ff4444;
+      }
+
+      /* История */
+      .history-item {
+        background: var(--bg-secondary);
+        padding: 16px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        border-left: 4px solid var(--text-primary);
+        color: var(--text-secondary);
+        animation: fadeIn 0.3s ease-out;
+      }
+
+      .history-item small {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      .history-item strong {
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+
+      .history-item b {
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+
+      /* Секция комментариев */
+      #commentForm {
+        margin-top: 20px;
+      }
+
+      #commText {
+        width: 100%;
+        min-height: 80px;
+        margin-bottom: 12px;
+        resize: vertical;
+      }
+
+      /* Модальное окно редактирования */
+#editCommentModal .modal-content {
+        width: 90%;
+        max-width: 450px; /* Немного увеличим для комфорта */
+        margin: 20vh auto;
+        max-height: auto; /* Сбрасываем ограничение высоты */
+        padding: 24px;   /* Чуть уменьшим падинги, чтобы контенту было просторнее */
+      }
+
+      #editCommentModal h3 {
+        margin-bottom: 16px;
+        font-size: 1.25rem;
+      }
+
+      #editCommentModal textarea {
+        width: 100%;
+        min-height: 120px;
+        margin: 16px 0;
+        resize: vertical;
+        display: block; /* Убираем лишние зазоры */
+      }
+ button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--text-primary);
+            color: white;
+            letter-spacing: 0.02em;
+            position: relative;
+            overflow: hidden;
+        }
+      /* Группа кнопок */
+      #editCommentModal .button-group {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end; /* Выравниваем кнопки вправо */
+      }
+
+      /* Чтобы кнопка "Отмена" не сливалась */
+      #editCommentModal button:last-child {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-light);
+      }
+
+      #editCommentModal button:last-child:hover {
+        background: var(--border-light);
+      }
+
+      /* Модальное окно редактирования задачи */
+#editModal {
+        display: none;
+        position: fixed; /* Добавлено: чтобы окно не уезжало вниз */
+        top: 0;          /* Добавлено */
+        left: 0;         /* Добавлено */
+        width: 100%;
+        height: 100%;    /* Добавлено */
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px); /* Для красоты как у основного модала */
+        z-index: 1100;
+        animation: fadeIn 0.3s ease-out;
+        overflow-y: auto; /* На случай, если на маленьких экранах форма не влезет */
+      }
+
+      #editModal > div {
+        background: var(--bg-primary);
+        margin: 5vh auto; /* Изменено с 10% на 5vh для лучшей видимости */
+        padding: 32px;
+        width: 400px;
+        border-radius: 24px;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border-light);
+        animation: scaleIn 0.3s ease-out;
+        position: relative; /* Чтобы внутренние элементы позиционировались верно */
+      }
+
+      #editModal h3 {
+        margin-bottom: 24px;
+      }
+
+      #editModal input,
+      #editModal select,
+      #editModal textarea {
+        width: 100%;
+        margin: 8px 0 16px;
+      }
+
+      #editModal textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
+
+      #editModal button:last-child {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-light);
+        margin-left: 10px;
+      }
+
+      #editModal button:last-child:hover {
+        background: var(--border-light);
+      }
+
+      /* Анимации для карточек */
+      .task-card:nth-child(1) { animation-delay: 0.1s; }
+      .task-card:nth-child(2) { animation-delay: 0.15s; }
+      .task-card:nth-child(3) { animation-delay: 0.2s; }
+      .task-card:nth-child(4) { animation-delay: 0.25s; }
+      .task-card:nth-child(5) { animation-delay: 0.3s; }
+      .task-card:nth-child(6) { animation-delay: 0.35s; }
+      .task-card:nth-child(7) { animation-delay: 0.4s; }
+      .task-card:nth-child(8) { animation-delay: 0.45s; }
+
+      /* Адаптивность */
+      @media (max-width: 1024px) {
+        .board {
+          flex-direction: column;
+        }
+        
+        .column {
+          width: 100%;
+          min-height: auto;
+        }
+
+        .modal-content {
+          width: 95%;
+          margin: 2% auto;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 20px 16px;
+        }
+
+        h1 {
+          font-size: 2rem;
+        }
+
+        .form-section {
+          padding: 24px;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .filters > div > div {
+          min-width: 100%;
+        }
+
+        .pagination {
+          flex-wrap: wrap;
+        }
+
+        #editModal > div {
+          width: 90%;
+          margin: 5% auto;
+          padding: 24px;
+        }
+      }
+
+      /* Плавные переходы для всех элементов */
+      * {
+        transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
+        transition-duration: 0.2s;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    </style>
+  </head>
+  <body>
+    <script src="/js/header.js"></script>
+    <main class="container">
+      <header>
+        <h1 id="projectName">Задачи проекта</h1>
+      </header>
+
+      <section class="form-section" id="create-section">
+        <h2>Новая задача</h2>
+        <div class="form-grid">
+          <div>
+            <label for="title">Название</label>
+            <input
+              id="title"
+              type="text"
+              placeholder="Сделать дизайн-систему..."
+            />
+          </div>
+          <div>
+            <label for="assigneeSelect">Исполнитель</label>
+            <select id="assigneeSelect">
+              <option value="0">Загрузка...</option>
+            </select>
+          </div>
+          <div>
+            <label for="priority">Приоритет</label>
+            <select id="priority">
+              <option value="low">Низкий</option>
+              <option value="medium" selected>Средний</option>
+              <option value="high">Высокий</option>
+            </select>
+          </div>
+          <div>
+            <label for="due">Дедлайн</label>
+            <input id="due" type="date" />
+          </div>
+          <div style="grid-column: 1 / -1">
+            <label for="description">Описание</label>
+            <textarea
+              id="description"
+              rows="2"
+              placeholder="Подробности задачи..."
+            ></textarea>
+          </div>
+        </div>
+        <button onclick="createTask()">Создать задачу</button>
+      </section>
+
+      <section class="filters">
+        <div>
+          <div>
+            <label>Поиск</label>
+            <input
+              id="searchInput"
+              placeholder="Поиск по названию..."
+              oninput="loadTasks()"
+            />
+          </div>
+          <div>
+            <label>Приоритет</label>
+            <select id="filterPriority" onchange="loadTasks()">
+              <option value="">Любой</option>
+              <option value="low">Низкий</option>
+              <option value="medium">Средний</option>
+              <option value="high">Высокий</option>
+            </select>
+          </div>
+          <div>
+            <label>Исполнитель</label>
+            <select id="filterAssignee" onchange="loadTasks()">
+              <option value="">Все</option>
+            </select>
+          </div>
+          <div>
+            <label>Дедлайн от</label>
+            <input type="date" id="filterDueAfter" onchange="loadTasks()" />
+          </div>
+          <div>
+            <label>Дедлайн до</label>
+            <input type="date" id="filterDueBefore" onchange="loadTasks()" />
+          </div>
+          <button class="reset" onclick="resetFilters()">
+            Сбросить
+          </button>
+        </div>
+      </section>
+
+      <div class="pagination">
+        <button onclick="changePage(-1)" id="prevPage">← Назад</button>
+        <span id="pageInfo">Страница 1</span>
+        <button onclick="changePage(1)" id="nextPage">Вперед →</button>
+      </div>
+
+      <div class="board">
+        <div
+          class="column"
+          id="todo"
+          ondrop="drop(event, 'todo')"
+          ondragover="allowDrop(event)"
+        >
+          <h3>Нужно сделать</h3>
+        </div>
+        <div
+          class="column"
+          id="in_progress"
+          ondrop="drop(event, 'in_progress')"
+          ondragover="allowDrop(event)"
+        >
+          <h3>В процессе</h3>
+        </div>
+        <div
+          class="column"
+          id="done"
+          ondrop="drop(event, 'done')"
+          ondragover="allowDrop(event)"
+        >
+          <h3>Готово</h3>
+        </div>
+      </div>
+    </main>
+
+    <div id="taskModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 id="mTitle"></h2>
+        <p id="mDesc"></p>
+
+        <div class="tab-title">Обсуждение</div>
+        <div id="commentsList"></div>
+        <div id="commentForm">
+          <textarea
+            id="commText"
+            placeholder="Напишите комментарий..."
+            rows="2"
+          ></textarea>
+          <button onclick="addComment()">
+            Отправить
+          </button>
+        </div>
+
+        <div class="tab-title">История изменений</div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+
+    <div id="editCommentModal" class="modal">
+      <div class="modal-content">
+        <h3>Редактировать комментарий</h3>
+        <textarea id="editCommText" rows="4"></textarea>
+        <div>
+          <button onclick="saveComment()">Сохранить</button>
+          <button onclick="closeEditCommentModal()">Отмена</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="editModal">
+      <div>
+        <h3>Редактировать задачу</h3>
+        <input type="hidden" id="editTaskId" />
+
+        <label>Название:</label>
+        <input type="text" id="editTitle" /><br />
+
+        <label>Описание:</label>
+        <textarea id="editDescription"></textarea><br />
+
+        <label>Статус:</label>
+        <select id="editStatus">
+          <option value="todo">Нужно сделать</option>
+          <option value="in_progress">В процессе</option>
+          <option value="done">Готово</option>
+        </select><br />
+
+        <label>Приоритет:</label>
+        <select id="editPriority">
+          <option value="low">Низкий</option>
+          <option value="medium">Средний</option>
+          <option value="high">Высокий</option>
+        </select><br />
+
+        <label>Исполнитель (ID):</label>
+        <input type="number" id="editAssignee" /><br />
+
+        <label>Дедлайн:</label>
+        <input type="date" id="editDue" /><br />
+
+        <div style="display: flex; gap: 10px;">
+          <button onclick="saveTaskChanges()">Сохранить</button>
+          <button onclick="document.getElementById('editModal').style.display = 'none'">
+            Отмена
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const translations = {
+        fields: {
+          status: "статус",
+          priority: "приоритет",
+          title: "название",
+          due_date: "дедлайн",
+          assignee_id: "исполнителя",
+        },
+        values: {
+          todo: "Нужно сделать",
+          in_progress: "В процессе",
+          done: "Готово",
+          low: "Низкий",
+          medium: "Средний",
+          high: "Высокий",
+        },
+      };
+
+      let currentTaskId = null;
+      let allUsers = [];
+      const userId = localStorage.getItem("user_id");
+      const role = localStorage.getItem("role");
+      const projectId =
+        new URLSearchParams(window.location.search).get("project") || 1;
+
+      window.onload = async () => {
+        if (!userId) return (window.location.href = "/login");
+
+        await loadUsers();
+
+        if (role === "viewer") {
+          document.getElementById("create-section").style.display = "none";
+          document.getElementById("commentForm").style.display = "none";
+        }
+        document.getElementById("due").valueAsDate = new Date();
+        loadTasks();
+      };
+
+      async function loadUsers() {
+        const res = await fetch("/users", { headers: { "X-User-Id": userId } });
+        allUsers = await res.json();
+        const sel = document.getElementById("assigneeSelect");
+        sel.innerHTML =
+          '<option value="0">-- Выберите --</option>' +
+          allUsers
+            .map((u) => `<option value="${u.id}">${u.name}</option>`)
+            .join("");
+
+        const filterSel = document.getElementById("filterAssignee");
+        filterSel.innerHTML =
+          '<option value="">Все</option>' +
+          allUsers
+            .map((u) => `<option value="${u.id}">${u.name}</option>`)
+            .join("");
+      }
+
+      function getUserName(id) {
+        const u = allUsers.find((user) => user.id == id);
+        return u ? u.name : `Юзер #${id}`;
+      }
+
+      let currentPage = 1;
+      const limit = 10;
+
+      async function loadTasks() {
+        const search = document.getElementById("searchInput").value;
+        const prio = document.getElementById("filterPriority").value;
+        const assignee = document.getElementById("filterAssignee").value;
+        const dueAfter = document.getElementById("filterDueAfter").value;
+        const dueBefore = document.getElementById("filterDueBefore").value;
+        const offset = (currentPage - 1) * limit;
+
+        const params = new URLSearchParams({
+          search: search,
+          priority: prio,
+          assignee_id: assignee,
+          due_after: dueAfter,
+          due_before: dueBefore,
+          limit: limit,
+          offset: offset,
+        });
+
+        const res = await fetch(
+          `/projects/${projectId}/tasks?${params.toString()}`,
+          {
+            headers: { "X-User-Id": userId },
+          }
+        );
+        const tasks = await res.json();
+
+        ["todo", "in_progress", "done"].forEach((s) => {
+          const col = document.getElementById(s);
+          col.querySelectorAll(".task-card").forEach((c) => c.remove());
+        });
+
+        if (tasks && tasks.length > 0) {
+          tasks.forEach((t) => {
+            const card = document.createElement("div");
+            card.className = `task-card priority-${t.priority}`;
+            card.draggable = role !== "viewer";
+            card.id = `t-${t.id}`;
+
+            card.onclick = (e) => {
+              if (
+                e.target.tagName !== "BUTTON" &&
+                e.target.tagName !== "SPAN"
+              ) {
+                openTask(t);
+              }
+            };
+
+            card.ondragstart = (e) => e.dataTransfer.setData("text", t.id);
+
+            card.innerHTML = `
+                <div>
+                    <strong>${escapeHTML(t.title)}</strong>
+                    ${
+                      role !== "viewer"
+                        ? `<div class="task-actions">
+                            <button onclick="openEditModal(${t.id}); event.stopPropagation();">✏️</button>
+                           </div>`
+                        : ""
+                    }
+                </div>
+                <div style="font-size:0.8rem; margin-top:8px; color: var(--text-muted);">
+                  👤 ${getUserName(t.assignee_id)}
+                </div>
+            `;
+
+            document.getElementById(t.status).appendChild(card);
+          });
+        }
+
+        document.getElementById("pageInfo").innerText =
+          `Страница ${currentPage}`;
+        document.getElementById("prevPage").disabled = currentPage === 1;
+        document.getElementById("nextPage").disabled =
+          !tasks || tasks.length < limit;
+      }
+
+      async function createTask() {
+        const title = document.getElementById("title").value;
+        if (!title) {
+          alert("Введите название задачи");
+          document.getElementById("title").style.borderColor = '#ff4444';
+          setTimeout(() => document.getElementById("title").style.borderColor = '', 1000);
+          return;
+        }
+
+        const data = {
+          title: title,
+          description: document.getElementById("description").value,
+          assignee_id: parseInt(
+            document.getElementById("assigneeSelect").value,
+          ),
+          priority: document.getElementById("priority").value,
+          status: "todo",
+          due_date: new Date(
+            document.getElementById("due").value,
+          ).toISOString(),
+        };
+
+        if (!data.assignee_id) {
+          alert("Выберите исполнителя");
+          return;
+        }
+
+        const res = await fetch(`/projects/${projectId}/tasks`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-User-Id": userId },
+          body: JSON.stringify(data),
+        });
+
+        if (res.ok) {
+          const btn = document.querySelector('#create-section button');
+          btn.textContent = "✓ Создано!";
+          btn.style.background = "#00aa00";
+          
+          document.getElementById("title").value = "";
+          document.getElementById("description").value = "";
+          loadTasks();
+          
+          setTimeout(() => {
+            btn.textContent = "Создать задачу";
+            btn.style.background = "";
+          }, 1000);
+        } else {
+          alert("Ошибка. Возможно, дедлайн в прошлом?");
+        }
+      }
+
+      async function openTask(task) {
+        currentTaskId = task.id;
+        document.getElementById("mTitle").innerText = task.title;
+        document.getElementById("mDesc").innerText =
+          task.description || "Нет описания";
+        document.getElementById("taskModal").style.display = "block";
+
+        loadComments();
+        loadHistory();
+      }
+
+      async function loadComments() {
+        const res = await fetch(`/tasks/${currentTaskId}/comments`, {
+          headers: { "X-User-Id": userId },
+        });
+        const data = await res.json();
+        const list = document.getElementById("commentsList");
+
+        list.innerHTML =
+          data
+            .map((c) => {
+              const canManage = c.user_id == userId || role === "admin";
+
+              return `
+      <div class="comment-item">
+        <div>
+          <strong>${getUserName(c.user_id)}</strong>: ${escapeHTML(c.text)}
+        </div>
+        ${
+          canManage
+            ? `
+          <div class="comment-actions">
+            <span onclick="openEditComment(${c.id}, '${c.text.replace(/'/g, "\\'")}')" title="Изменить">✎</span>
+            <span onclick="deleteComment(${c.id})" title="Удалить">✕</span>
+          </div>
+        `
+            : ""
+        }
+      </div>
+    `;
+            })
+            .join("") || "<p style='color: var(--text-muted);'>Пока нет комментариев</p>";
+      }
+
+      async function addComment() {
+        const text = document.getElementById("commText").value;
+        if (!text) return;
+        
+        const btn = document.querySelector('#commentForm button');
+        btn.textContent = "Отправка...";
+        btn.disabled = true;
+        
+        await fetch(`/tasks/${currentTaskId}/comments`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-User-Id": userId },
+          body: JSON.stringify({ text }),
+        });
+        
+        document.getElementById("commText").value = "";
+        loadComments();
+        
+        btn.textContent = "Отправить";
+        btn.disabled = false;
+      }
+
+      async function loadHistory() {
+        const res = await fetch(`/tasks/${currentTaskId}/history`, {
+          headers: { "X-User-Id": userId },
+        });
+        const data = await res.json();
+        const list = document.getElementById("historyList");
+        list.innerHTML =
+          data
+            .map((h) => {
+              const field = translations.fields[h.field] || h.field;
+              let oldV = translations.values[h.old_value] || h.old_value;
+              let newV = translations.values[h.new_value] || h.new_value;
+
+              if (h.field === "assignee_id") {
+                oldV = getUserName(h.old_value);
+                newV = getUserName(h.new_value);
+              }
+
+              return `
+                <div class="history-item">
+                    <small>${new Date(h.changed_at).toLocaleString()}</small><br>
+                    <strong>${getUserName(h.changed_by)}</strong> изменил(а) <b>${field}</b>: 
+                    <span style="text-decoration:line-through; color:var(--text-muted)">${oldV}</span> → <b>${newV}</b>
+                </div>
+            `;
+            })
+            .join("") || "<p style='color: var(--text-muted);'>История пуста</p>";
+      }
+
+      function allowDrop(e) {
+        e.preventDefault();
+      }
+      
+      async function drop(e, newStatus) {
+        e.preventDefault();
+        const id = e.dataTransfer.getData("text");
+
+        const taskRes = await fetch(`/tasks/${id}`, {
+          headers: { "X-User-Id": userId },
+        });
+        const task = await taskRes.json();
+
+        if (task.status === newStatus) return;
+
+        task.status = newStatus;
+        if (task.due_date && task.due_date.Time)
+          task.due_date = task.due_date.Time;
+
+        const res = await fetch(`/tasks/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "X-User-Id": userId },
+          body: JSON.stringify(task),
+        });
+
+        if (res.ok) loadTasks();
+        else alert("Нельзя сменить статус (правило одного шага)");
+      }
+
+      function closeModal() {
+        document.getElementById("taskModal").style.display = "none";
+      }
+
+      function changePage(step) {
+        currentPage += step;
+        loadTasks();
+      }
+
+      function resetFilters() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("filterPriority").value = "";
+        document.getElementById("filterAssignee").value = "";
+        document.getElementById("filterDueAfter").value = "";
+        document.getElementById("filterDueBefore").value = "";
+        currentPage = 1;
+        loadTasks();
+      }
+
+      window.onclick = (e) => {
+        if (e.target.className === "modal") closeModal();
+      };
+
+      let currentEditCommentId = null;
+
+      async function deleteComment(id) {
+        if (!confirm("Удалить этот комментарий?")) return;
+        await fetch(`/comments/${id}`, {
+          method: "DELETE",
+          headers: { "X-User-Id": userId },
+        });
+        loadComments();
+      }
+
+      function openEditComment(id, text) {
+        currentEditCommentId = id;
+        document.getElementById("editCommText").value = text;
+        document.getElementById("editCommentModal").style.display = "block";
+      }
+
+      function closeEditCommentModal() {
+        document.getElementById("editCommentModal").style.display = "none";
+      }
+
+      async function saveComment() {
+        const text = document.getElementById("editCommText").value;
+        if (!text) return;
+
+        await fetch(`/comments/${currentEditCommentId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "X-User-Id": userId },
+          body: JSON.stringify({ text }),
+        });
+
+        closeEditCommentModal();
+        loadComments();
+      }
+
+      async function openEditModal(taskId) {
+        const res = await fetch(`/tasks/${taskId}`);
+        if (!res.ok) {
+          alert("Не удалось загрузить данные задачи");
+          return;
+        }
+        const task = await res.json();
+
+        document.getElementById("editTaskId").value = task.id;
+        document.getElementById("editTitle").value = task.title;
+        document.getElementById("editDescription").value = task.description;
+        document.getElementById("editStatus").value = task.status;
+        document.getElementById("editPriority").value = task.priority;
+        document.getElementById("editAssignee").value = task.assignee_id;
+
+        document.getElementById("editModal").style.display = "block";
+      }
+
+      async function saveTaskChanges() {
+        const id = document.getElementById("editTaskId").value;
+
+        const updatedData = {
+          title: document.getElementById("editTitle").value,
+          description: document.getElementById("editDescription").value,
+          status: document.getElementById("editStatus").value,
+          priority: document.getElementById("editPriority").value,
+          assignee_id: parseInt(document.getElementById("editAssignee").value),
+          due_date: new Date().toISOString(),
+        };
+
+        const res = await fetch(`/tasks/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-User-Id": userId,
+          },
+          body: JSON.stringify(updatedData),
+        });
+
+        if (res.ok) {
+          alert("Задача обновлена!");
+          document.getElementById("editModal").style.display = "none";
+          loadTasks();
+        } else {
+          const errorText = await res.text();
+          alert("Ошибка: " + errorText);
+        }
+      }
+
+      function escapeHTML(str) {
+        if (!str) return '';
+        const p = document.createElement('p');
+        p.textContent = str;
+        return p.innerHTML;
+      }
+    </script>
+  </body>
+</html>

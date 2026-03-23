@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: project_tracker_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: tracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d
+    # Проверка готовности базы
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tracker"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: project_tracker_app
+    restart: on-failure # Перезагрузит приложение, если оно все же упадет
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: 1234
+      DB_NAME: tracker
+    depends_on:
+      postgres:
+        condition: service_healthy # Ждет, пока healthcheck базы не скажет "OK"
+
+volumes:
+  postgres_data:

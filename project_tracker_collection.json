@@ -1,0 +1,49 @@
+{
+	"info": {
+		"name": "Project Tracker API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Получить все проекты",
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "X-User-Id", "value": "1" }
+				],
+				"url": { "raw": "http://localhost:8080/projects" }
+			}
+		},
+		{
+			"name": "Создать задачу",
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "X-User-Id", "value": "1" },
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"title\": \"Тест из Postman\",\n    \"description\": \"Проверка API\",\n    \"status\": \"todo\",\n    \"priority\": \"high\",\n    \"due_date\": \"2026-12-31\"\n}"
+				},
+				"url": { "raw": "http://localhost:8080/projects/1/tasks" }
+			}
+		},
+		{
+			"name": "Поиск задач (Фильтр)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "X-User-Id", "value": "1" }
+				],
+				"url": {
+					"raw": "http://localhost:8080/projects/1/tasks?status=todo&search=Тест",
+					"query": [
+						{ "key": "status", "value": "todo" },
+						{ "key": "search", "value": "Тест" }
+					]
+				}
+			}
+		}
+	]
+}

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои проекты | ProjectTracker</title>
+    <meta name="description" content="Веб-приложение для управления проектами, задачами, комментариями и историей изменений.">
+    <meta name="robots" content="noindex, nofollow">
+    
+    <style>
+
+
+
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f8f8;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --border-light: #eaeaea;
+            --border-focus: #000000;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .create-panel {
+            background: var(--bg-primary);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 48px;
+            border: 1px solid var(--border-light);
+            animation: slideIn 0.5s ease-out;
+            transition: var(--transition);
+        }
+
+        .create-panel:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--text-primary);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 200px;
+            padding: 14px 18px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition);
+            outline: none;
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        input:hover {
+            border-color: var(--text-secondary);
+        }
+
+        input:focus {
+            border-color: var(--text-primary);
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+            transform: translateY(-1px);
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--text-primary);
+            color: white;
+            letter-spacing: 0.02em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-del {
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 10px;
+            font-size: 1.2rem;
+            border: 1px solid var(--border-light);
+        }
+
+        .btn-del:hover {
+            background: var(--bg-secondary);
+            color: #ff4444;
+            border-color: #ff4444;
+            transform: translateY(-2px);
+        }
+
+        .btn-open {
+            background: var(--text-primary);
+            color: white;
+            flex: 2;
+        }
+
+        .btn-open:hover {
+            background: #333;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            animation: slideIn 0.5s ease-out 0.1s both;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        .project-card {
+            background: var(--bg-primary);
+            padding: 28px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid var(--border-light);
+            animation: scaleIn 0.5s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--text-primary);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .project-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .project-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--text-primary);
+        }
+
+        .project-card h3 {
+            margin-bottom: 12px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .project-card:hover h3 {
+            transform: translateX(4px);
+        }
+
+        .project-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            flex-grow: 1;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: auto;
+        }
+
+        .empty-state {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 80px 20px;
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        /* Счетчик проектов */
+        #projectCount {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            padding: 6px 12px;
+            border-radius: 30px;
+            background: var(--bg-secondary);
+            transition: var(--transition);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 16px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .create-panel {
+                padding: 24px;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .project-card {
+            animation: scaleIn 0.5s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .project-card:nth-child(1) { animation-delay: 0.1s; }
+        .project-card:nth-child(2) { animation-delay: 0.15s; }
+        .project-card:nth-child(3) { animation-delay: 0.2s; }
+        .project-card:nth-child(4) { animation-delay: 0.25s; }
+        .project-card:nth-child(5) { animation-delay: 0.3s; }
+        .project-card:nth-child(6) { animation-delay: 0.35s; }
+
+        * {
+            transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
+            transition-duration: 0.2s;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body>
+<script src="/js/header.js"></script>
+<main class="container">
+    
+    <section id="createArea" class="create-panel">
+        <h2>Создать новый проект</h2>
+        <div class="form-row">
+            <input id="name" placeholder="Название проекта" />
+            <input id="desc" placeholder="Краткое описание" />
+            <button id="createBtn" onclick="createProject()">Создать проект</button>
+        </div>
+    </section>
+
+    <div class="section-header">
+        <h1>Ваши проекты</h1>
+        <span id="projectCount">0 проектов</span>
+    </div>
+
+    <div id="projects" class="projects-grid">
+
+    </div>
+</main>
+
+<script>
+    const userRole = localStorage.getItem("role");
+    const userId = localStorage.getItem("user_id");
+
+    if (!userId) window.location.href = "/login.html";
+
+    if (userRole === "viewer") {
+        document.getElementById("createArea").style.display = "none";
+    }
+
+    function loadProjects() {
+        fetch("/projects", {
+            headers: { "X-User-Id": userId },
+        })
+        .then((r) => r.json())
+        .then((data) => {
+            const container = document.getElementById("projects");
+            document.getElementById("projectCount").textContent = `${data ? data.length : 0} ${getProjectWord(data ? data.length : 0)}`;
+            container.innerHTML = ""; 
+
+            if (!data || data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>У вас пока нет активных проектов</p>
+                    </div>`;
+                return;
+            }
+
+            data.forEach((p) => {
+    const card = document.createElement("article");
+    card.className = "project-card";
+    
+    // Проверяем: только админ и участник могут редактировать
+    const canEdit = (userRole === 'admin' || userRole === 'member');
+    
+    card.innerHTML = `
+        <div>
+            <h3>${escapeHTML(p.name)}</h3>
+            <p>${escapeHTML(p.description || 'Описание отсутствует')}</p>
+        </div>
+        <div class="card-actions">
+            <button class="btn-open" onclick="openTasks(${p.id})">Открыть задачи</button>
+            
+            ${canEdit ? 
+                `<button class="btn-del" onclick="openEditModal(${p.id}, '${p.name.replace(/'/g, "\\'")}', '${(p.description || '').replace(/'/g, "\\'")}')" title="Редактировать">✎</button>` 
+                : ''}
+
+            ${userRole === 'admin' ? 
+                `<button class="btn-del" onclick="deleteProject(${p.id})" title="Удалить">✕</button>` 
+                : ''}
+        </div>
+    `;
+    container.appendChild(card);
+});
+        })
+        .catch(err => console.error("Ошибка загрузки:", err));
+    }
+
+    function getProjectWord(count) {
+        if (count % 10 === 1 && count % 100 !== 11) return 'проект';
+        if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) return 'проекта';
+        return 'проектов';
+    }
+
+    function createProject() {
+        const nameInput = document.getElementById("name");
+        const descInput = document.getElementById("desc");
+
+        if (!nameInput.value.trim()) {
+            alert("Введите название проекта");
+            nameInput.style.borderColor = '#ff4444';
+            setTimeout(() => nameInput.style.borderColor = '', 1000);
+            return;
+        }
+
+        fetch("/projects", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-User-Id": userId,
+            },
+            body: JSON.stringify({
+                name: nameInput.value,
+                description: descInput.value,
+                owner_id: Number(userId),
+            }),
+        }).then((r) => {
+            if (r.ok) {
+                const btn = document.getElementById("createBtn");
+                btn.textContent = "✓ Создано!";
+                btn.style.background = "#00aa00";
+                
+                nameInput.value = "";
+                descInput.value = "";
+                loadProjects();
+                
+                setTimeout(() => {
+                    btn.textContent = "Создать проект";
+                    btn.style.background = "";
+                }, 1000);
+            } else {
+                alert("Ошибка при создании проекта");
+            }
+        });
+    }
+
+    function deleteProject(id) {
+    if (!confirm("Вы уверены? Все задачи этого проекта будут удалены.")) return;
+
+    fetch(`/projects/${id}`, {
+        method: "DELETE",
+        headers: { 
+            "X-User-Id": userId,
+            "Content-Type": "application/json"
+        },
+    })
+    .then(async (r) => {
+        if (r.ok) {
+            const cards = document.querySelectorAll('.project-card');
+            cards.forEach(card => {
+                if (card.innerHTML.includes(`openTasks(${id})`)) {
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.9)';
+                    setTimeout(() => loadProjects(), 300);
+                }
+            });
+        } else {
+            const errorData = await r.json().catch(() => ({ error: "Произошла ошибка на сервере" }));
+            
+            alert(errorData.error); 
+        }
+    })
+    .catch(err => {
+        console.error("Сетевая ошибка:", err);
+        alert("Не удалось связаться с сервером");
+    });
+}
+    function openTasks(id) {
+        document.body.style.opacity = '0';
+        document.body.style.transition = 'opacity 0.3s';
+        setTimeout(() => {
+            window.location = "/tasks.html?project=" + id;
+        }, 200);
+    }
+
+    function escapeHTML(str) {
+        if (!str) return '';
+        let p = document.createElement('p');
+        p.textContent = str;
+        return p.innerHTML;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadProjects();
+    });
+
+    let currentEditId = null;
+
+function openEditModal(id, name, desc) {
+    currentEditId = id;
+    document.getElementById("editName").value = name;
+    document.getElementById("editDesc").value = desc;
+    document.getElementById("editModal").style.display = "flex";
+}
+
+function closeEditModal() {
+    document.getElementById("editModal").style.display = "none";
+    currentEditId = null;
+}
+
+function saveProject() {
+    const name = document.getElementById("editName").value;
+    const desc = document.getElementById("editDesc").value;
+
+    if (!name.trim()) {
+        alert("Название проекта не может быть пустым");
+        return;
+    }
+
+    fetch(`/projects/${currentEditId}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+            "X-User-Id": userId
+        },
+        body: JSON.stringify({ name, description: desc })
+    })
+    .then(async (r) => {
+        if (r.ok) {
+            closeEditModal();
+            loadProjects(); // Перезагружаем список, чтобы увидеть изменения
+        } else {
+            const err = await r.json().catch(() => ({error: "Ошибка обновления"}));
+            alert(err.error);
+        }
+    })
+    .catch(err => alert("Сетевая ошибка: " + err));
+}
+</script>
+<div id="editModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:1000; align-items:center; justify-content:center; backdrop-filter: blur(4px);">
+    <div class="create-panel" style="width: 100%; max-width: 500px; margin: 0 20px; border: 2px solid var(--text-primary);">
+        <h2>Редактировать проект</h2>
+        <div class="form-row" style="flex-direction: column;">
+            <label for="editName" style="font-size: 0.8rem; color: var(--text-secondary);">Название</label>
+            <input id="editName" placeholder="Название проекта" />
+            
+            <label for="editDesc" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 10px;">Описание</label>
+            <input id="editDesc" placeholder="Описание" />
+            
+            <div style="display:flex; gap:12px; margin-top:20px;">
+                <button onclick="saveProject()" style="flex:2;">Сохранить изменения</button>
+                <button onclick="closeEditModal()" style="background:#f0f0f0; color:#333; flex:1;">Отмена</button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
